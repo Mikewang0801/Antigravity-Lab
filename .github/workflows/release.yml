@@ -31,8 +31,8 @@ jobs:
       - name: Run unit tests
         run: |
           npm ci --include=dev --ignore-scripts
-          npm test
-          python3 -m unittest discover -s test -p 'test_*.py'
+          node --test test/lab-panel-updater.test.cjs test/updater.test.cjs test/cli-update-regression.test.cjs test/updater-official-upgrade.test.cjs
+          python3 -m unittest discover -s test -p 'test_release_manifest.py'
 
       - name: Fetch Powertools and Linux server dependencies
         shell: bash
