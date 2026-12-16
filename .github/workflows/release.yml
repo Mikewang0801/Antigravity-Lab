@@ -40,10 +40,10 @@ jobs:
           set -euo pipefail
           mkdir -p build/source "build/source/linux-server-${AG_SERVER_VERSION}"
           curl -fSL \
-            "https://github.com/WhiteBr1ck/agy-powertools/releases/download/v${POWERTOOLS_VERSION}/agy-powertools-v${POWERTOOLS_VERSION}.zip" \
-            -o "build/source/agy-powertools-v${POWERTOOLS_VERSION}.zip"
-          python3 -m zipfile -e "build/source/agy-powertools-v${POWERTOOLS_VERSION}.zip" build/source
-          mv "build/source/agy-powertools-v${POWERTOOLS_VERSION}" build/source/agy-powertools
+            "https://github.com/WhiteBr1ck/agy-powertools/archive/refs/tags/v${POWERTOOLS_VERSION}.tar.gz" \
+            -o "build/source/agy-powertools-v${POWERTOOLS_VERSION}.tar.gz"
+          tar -xzf "build/source/agy-powertools-v${POWERTOOLS_VERSION}.tar.gz" -C build/source
+          mv "build/source/agy-powertools-${POWERTOOLS_VERSION}" build/source/agy-powertools
           curl -fSL \
             "${AG_STORAGE_BASE}/language_server-linux-x64" \
             -o "build/source/linux-server-${AG_SERVER_VERSION}/language_server-linux-x64"
