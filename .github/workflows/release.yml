@@ -1,0 +1,97 @@
+name: Release AGY Lab
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to publish (defaults to v<package.json version>)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      POWERTOOLS_VERSION: '2.20.5'
+      AG_SERVER_VERSION: '2.41.1'
+      AG_STORAGE_BASE: 'https://storage.googleapis.com/antigravity-public/antigravity-hub/2.41.1-6030960702128128/unsigned'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run unit tests
+        run: |
+          npm ci --include=dev --ignore-scripts
+          npm test
+          python3 -m unittest discover -s test -p 'test_*.py'
+
+      - name: Fetch Powertools and Linux server dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/source "build/source/linux-server-${AG_SERVER_VERSION}"
+          curl -fSL \
+            "https://github.com/WhiteBr1ck/agy-powertools/releases/download/v${POWERTOOLS_VERSION}/agy-powertools-v${POWERTOOLS_VERSION}.zip" \
+            -o "build/source/agy-powertools-v${POWERTOOLS_VERSION}.zip"
+          python3 -m zipfile -e "build/source/agy-powertools-v${POWERTOOLS_VERSION}.zip" build/source
+          mv "build/source/agy-powertools-v${POWERTOOLS_VERSION}" build/source/agy-powertools
+          curl -fSL \
+            "${AG_STORAGE_BASE}/language_server-linux-x64" \
+            -o "build/source/linux-server-${AG_SERVER_VERSION}/language_server-linux-x64"
+          curl -fSL \
+            "${AG_STORAGE_BASE}/language_server-linux-arm64" \
+            -o "build/source/linux-server-${AG_SERVER_VERSION}/language_server-linux-arm64"
+
+      - name: Package installers and update manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          PKG_VER="$(node -p "require('./package.json').version")"
+          if [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${{ inputs.release_tag }}" ]]; then
+            TAG="${{ inputs.release_tag }}"
+          else
+            TAG="v${PKG_VER}"
+          fi
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+          mkdir -p dist/installers
+          python3 scripts/package_installer.py --no-zh \
+            --powertools-project build/source/agy-powertools \
+            --linux-server "build/source/linux-server-${AG_SERVER_VERSION}/language_server-linux-x64" \
+            --linux-server-arm64 "build/source/linux-server-${AG_SERVER_VERSION}/language_server-linux-arm64" \
+            --output dist/installers/Antigravity-Lab-Installer.zip
+          python3 scripts/package_installer.py --no-zh --no-ssh \
+            --powertools-project build/source/agy-powertools \
+            --output dist/installers/Antigravity-Lab-Installer-Lite.zip
+          python3 scripts/package_cli_installer.py \
+            --output dist/installers/Antigravity-Lab-CLI-Installer.zip
+          python3 scripts/release_manifest.py \
+            --tag "${TAG}" \
+            --assets \
+              dist/installers/Antigravity-Lab-Installer.zip \
+              dist/installers/Antigravity-Lab-Installer-Lite.zip \
+              dist/installers/Antigravity-Lab-CLI-Installer.zip \
+            --output dist/installers/update-manifest.json
+          ls -la dist/installers
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: AGY Lab ${{ env.RELEASE_TAG }}
+          generate_release_notes: true
+          files: |
+            dist/installers/Antigravity-Lab-Installer.zip
+            dist/installers/Antigravity-Lab-Installer-Lite.zip
+            dist/installers/Antigravity-Lab-CLI-Installer.zip
+            dist/installers/update-manifest.json

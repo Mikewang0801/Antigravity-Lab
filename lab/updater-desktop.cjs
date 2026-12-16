@@ -102,6 +102,7 @@ function createDesktopUpdater(deps) {
   let latestEvaluation = null;
   let readyBuild = null;
   let installingUpdate = false;
+  const uiListeners = new Set();
 
   const cacheDirectory = () => path.join(getUserData(), 'updater-cache');
   const canLaunchOfficial = platform === 'darwin';
@@ -116,9 +117,30 @@ function createDesktopUpdater(deps) {
     timeoutMs: watchTimeoutMs,
     settleChecks: watchSettleChecks,
   });
+  const buildUiState = (state = hostGetLastState()) => {
+    const watch = officialWatcher.getState();
+    const buildInfo = readBuildInfo(labDir);
+    const waitingTargetAg = watch?.targetAg || null;
+    return {
+      type: waitingTargetAg ? 'waiting-official' : (state?.type || UpdateState.Idle),
+      version: state?.update?.version || readyBuild?.displayVersion || null,
+      waitingTargetAg,
+      currentLabVersion: buildInfo.labVersion || null,
+      antigravityVersion: buildInfo.antigravityVersion || null,
+    };
+  };
   const syncMenuState = (state = hostGetLastState()) => {
     const watch = officialWatcher.getState();
     syncMenu(menuLabelFor(state, { waitingTargetAg: watch?.targetAg || null }));
+    const snapshot = buildUiState(state);
+    for (const listener of [...uiListeners]) {
+      try { listener(snapshot); } catch { /* listener error isolated */ }
+    }
+  };
+  const onStateChange = listener => {
+    if (typeof listener !== 'function') return () => {};
+    uiListeners.add(listener);
+    return () => uiListeners.delete(listener);
   };
   const emitState = state => {
     hostBroadcast(state);
@@ -552,6 +574,7 @@ function createDesktopUpdater(deps) {
     stopPeriodicChecks();
     officialWatcher.stop();
     pendingOfficialUpgrade = null;
+    uiListeners.clear();
     if (readyBuild && !installingUpdate) removeIfExists(readyBuild.stagingRoot);
   }
 
@@ -643,8 +666,10 @@ function createDesktopUpdater(deps) {
     checkForUpdates,
     dispose,
     getHostUpdateStatus,
+    getUpdateState: () => buildUiState(),
     handleMenuClick,
     initAutoUpdater,
+    onStateChange,
     quitAndInstall,
     stopOfficialWatch,
     stopPeriodicChecks,
@@ -699,6 +724,8 @@ module.exports = {
   applyUpdate: (...args) => getDesktopSingleton().applyUpdate(...args),
   quitAndInstall: (...args) => getDesktopSingleton().quitAndInstall(...args),
   getHostUpdateStatus: (...args) => getDesktopSingleton().getHostUpdateStatus(...args),
+  getUpdateState: (...args) => getDesktopSingleton().getUpdateState(...args),
+  onStateChange: (...args) => getDesktopSingleton().onStateChange(...args),
   applyHostUpdate: (...args) => getDesktopSingleton().applyHostUpdate(...args),
   handleMenuClick: (...args) => getDesktopSingleton().handleMenuClick(...args),
 };

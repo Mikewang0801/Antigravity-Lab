@@ -4,10 +4,12 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from release_manifest import build_manifest  # noqa: E402
+import package_installer  # noqa: E402
+from release_manifest import REPO_SLUG, build_manifest  # noqa: E402
 
 
 class ReleaseSshManifestTest(unittest.TestCase):
@@ -47,6 +49,13 @@ class ReleaseSshManifestTest(unittest.TestCase):
         lite_only = build_manifest([lite], lab_version="1.2.0")
         self.assertNotIn("sshServerVersion", lite_only)
         self.assertNotIn("sshServerArm64Version", lite_only)
+        self.assertEqual(REPO_SLUG, "Mikewang0801/Antigravity-Lab")
+
+    def test_resolve_bundles_skips_zh_when_disabled(self):
+        with patch.object(package_installer, "find_zh_project", side_effect=AssertionError("should not probe zh")):
+            ssh_server, zh_project = package_installer.resolve_bundles(ssh=False, zh=False)
+        self.assertIsNone(ssh_server)
+        self.assertIsNone(zh_project)
 
 
 if __name__ == "__main__":

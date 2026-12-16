@@ -10,8 +10,8 @@ const { promisify } = require('node:util');
 
 const execFileAsync = promisify(execFile);
 
-const REPO_OWNER = 'Fanch-hui';
-const REPO_NAME = 'agy-lab';
+const REPO_OWNER = 'Mikewang0801';
+const REPO_NAME = 'Antigravity-Lab';
 const REPO_SLUG = `${REPO_OWNER}/${REPO_NAME}`;
 const MANIFEST_URL = `https://github.com/${REPO_SLUG}/releases/latest/download/update-manifest.json`;
 const RELEASES_API_URL = `https://api.github.com/repos/${REPO_SLUG}/releases/latest`;

@@ -20,7 +20,7 @@ from platform_linux import EXPECTED_ELECTRON_VERSION, LINUX_APP_SHA256, LINUX_AR
 from platform_windows import WINDOWS_ARM64_INPUT_SHA256, WINDOWS_INPUT_SHA256  # noqa: E402
 
 
-REPO_SLUG = "Fanch-hui/agy-lab"
+REPO_SLUG = "Mikewang0801/Antigravity-Lab"
 SSH_DESKTOP_ASSETS = {"Antigravity-Lab-Installer.zip", "Antigravity-Lab-Installer-Google-Import.zip"}
 # Single-version updaters require this exact version. Keep it until their update path is retired.
 LEGACY_CLI_SUPPORTED_VERSION = "1.5.16"

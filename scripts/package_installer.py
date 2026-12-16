@@ -69,13 +69,15 @@ def package_installer(output, google_import=False, ssh_server=None, zh_project=N
         staged.replace(output)
 
 
-def resolve_bundles(ssh_server=None, zh_project=None, ssh=True):
+def resolve_bundles(ssh_server=None, zh_project=None, ssh=True, zh=True):
     """Resolve the SSH server and Chinese UI resources to embed in the package."""
     ssh_server = resolve_ssh_server(ssh_server) if ssh else None
-    if zh_project is None:
+    if zh and zh_project is None:
         zh_project = find_zh_project()
         if zh_project is None:
-            raise RuntimeError("找不到 antigravity-zh 检出目录，无法内嵌中文界面。请用 --zh-project 指定。")
+            raise RuntimeError("找不到 antigravity-zh 检出目录，无法内嵌中文界面。请用 --zh-project 指定或加 --no-zh。")
+    elif not zh:
+        zh_project = None
     return ssh_server, zh_project
 
 
@@ -96,12 +98,15 @@ def main():
     parser.add_argument("--linux-server-arm64", type=Path, help="Linux ARM64 language server to embed for SSH")
     parser.add_argument("--no-ssh", action="store_true", help="build a slim package without SSH support or its language server")
     parser.add_argument("--zh-project", type=Path, help="antigravity-zh checkout to embed for the Chinese UI")
+    parser.add_argument("--no-zh", action="store_true", help="omit the standalone Chinese UI from the installer package")
     parser.add_argument("--zh-compatible", nargs="*", help="Host versions verified with the bundled Chinese UI")
     parser.add_argument("--powertools-project", type=Path, help="agy-powertools checkout to embed for Agy Powertools")
     parser.add_argument("--no-powertools", action="store_true", help="omit Agy Powertools from the installer package")
     args = parser.parse_args()
     try:
-        ssh_server, zh_project = resolve_bundles(args.linux_server, args.zh_project, ssh=not args.no_ssh)
+        ssh_server, zh_project = resolve_bundles(
+            args.linux_server, args.zh_project, ssh=not args.no_ssh, zh=not args.no_zh,
+        )
         ssh_server_arm64 = None
         if ssh_server is not None:
             ssh_server_arm64 = resolve_ssh_server_arm64(

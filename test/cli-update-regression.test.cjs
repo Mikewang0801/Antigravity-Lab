@@ -14,10 +14,10 @@ const { createZipWithPython } = require('./helpers/installer-zip.cjs');
 
 const CURRENT = { product: 'Antigravity Lab CLI', version: '1.5.16', labVersion: '0.9.6' };
 const TARGET = '0.10.0';
-const BASE_URL = 'https://github.com/Fanch-hui/agy-lab/releases';
+const BASE_URL = 'https://github.com/Mikewang0801/Antigravity-Lab/releases';
 const MANIFEST_URL = `${BASE_URL}/latest/download/update-manifest.json`;
 const ZIP_URL = `${BASE_URL}/download/v${TARGET}/${CLI_ASSET}`;
-const RELEASES_URL = 'https://api.github.com/repos/Fanch-hui/agy-lab/releases';
+const RELEASES_URL = 'https://api.github.com/repos/Mikewang0801/Antigravity-Lab/releases';
 const skipShellFixture = process.platform === 'win32';
 
 function temporaryDirectory(t) {

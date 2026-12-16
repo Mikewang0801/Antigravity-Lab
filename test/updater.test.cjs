@@ -518,7 +518,7 @@ test('desktop updater rejects a staged application with a different architecture
     labVersion: '1.1.0', antigravityVersion: '2.39.0', platform: 'win32', arch: 'arm64', ssh: false, wsl: false,
   }));
   const zip = Buffer.from('test update archive');
-  const assetUrl = 'https://github.com/Fanch-hui/agy-lab/releases/download/v1.2.0/fixture.zip';
+  const assetUrl = 'https://github.com/Mikewang0801/Antigravity-Lab/releases/download/v1.2.0/fixture.zip';
   const release = {
     labVersion: '1.2.0',
     supportedAntigravity: { 'win32-arm64': ['2.39.0'] },
@@ -596,8 +596,8 @@ test('version comparison and URL allowlist enforce HTTPS and trusted hosts', () 
   assert.equal(core.compareVersions('0.9.7-test.2', '0.9.7-test.1'), 1);
   assert.equal(core.compareVersions('0.9.7', '0.9.7-test.2'), 1);
   assert.equal(core.compareVersions('0.9.7-test.1', '0.9.7-test.1'), 0);
-  assert.doesNotThrow(() => core.assertAllowedUrl('https://github.com/Fanch-hui/agy-lab/releases/latest'));
-  assert.throws(() => core.assertAllowedUrl('http://github.com/Fanch-hui/agy-lab'), /仅允许 HTTPS/);
+  assert.doesNotThrow(() => core.assertAllowedUrl('https://github.com/Mikewang0801/Antigravity-Lab/releases/latest'));
+  assert.throws(() => core.assertAllowedUrl('http://github.com/Mikewang0801/Antigravity-Lab'), /仅允许 HTTPS/);
   assert.throws(() => core.assertAllowedUrl('https://evil.example/file.zip'), /不在允许列表/);
   assert.throws(() => core.assertAllowedUrl('https://user:pass@github.com/x'), /凭据/);
   assert.doesNotThrow(() => core.assertAllowedUrl('http://127.0.0.1:8080/a', { allowLoopback: true }));
@@ -727,7 +727,7 @@ test('fetchLatestRelease falls back to GitHub API and downloadVerifiedFile check
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify({
         tag_name: 'v0.10.1',
-        html_url: 'https://github.com/Fanch-hui/agy-lab/releases/tag/v0.10.1',
+        html_url: 'https://github.com/Mikewang0801/Antigravity-Lab/releases/tag/v0.10.1',
         body: 'Bug fixes',
         assets: [{
           name: core.DESKTOP_ASSETS.lite,
@@ -1197,7 +1197,7 @@ test('createElectronFetch does not emit unhandled TimeoutError on unconsumed 404
     },
   };
   const electronFetch = swapMod.createElectronFetch(fakeNet);
-  const res = await electronFetch('https://github.com/Fanch-hui/agy-lab/releases/latest/download/update-manifest.json', {
+  const res = await electronFetch('https://github.com/Mikewang0801/Antigravity-Lab/releases/latest/download/update-manifest.json', {
     signal: AbortSignal.timeout(30),
   });
   assert.equal(res.status, 404);
@@ -1232,13 +1232,13 @@ test('createElectronFetch rejects promptly on premature abort/close, downloadVer
     },
   };
   const electronFetch = swapMod.createElectronFetch(mockNet);
-  const response = await electronFetch('https://github.com/Fanch-hui/agy-lab/releases/latest/download/update-manifest.json');
+  const response = await electronFetch('https://github.com/Mikewang0801/Antigravity-Lab/releases/latest/download/update-manifest.json');
   await assert.rejects(() => response.json(), /响应连接已中断|响应流已关闭/);
 
   let cancelled = false;
   await assert.rejects(
     () => core.downloadVerifiedFile(
-      'https://github.com/Fanch-hui/agy-lab/releases/download/v0.9.6/Antigravity-Lab-Installer-Lite.zip',
+      'https://github.com/Mikewang0801/Antigravity-Lab/releases/download/v0.9.6/Antigravity-Lab-Installer-Lite.zip',
       path.join(dir, 'out.zip'),
       {
         expectedSha256: 'a'.repeat(64),
@@ -1278,11 +1278,11 @@ test('createElectronFetch rejects promptly on premature abort/close, downloadVer
 test('fetchLatestRelease falls back to manifest redirect tag when GitHub API returns 403 rate limit', async t => {
   let baseUrl = '';
   baseUrl = await startServer(t, (req, res) => {
-    if (req.url === '/Fanch-hui/agy-lab/releases/latest/download/update-manifest.json') {
-      res.writeHead(302, { location: `${baseUrl}/Fanch-hui/agy-lab/releases/download/v0.9.6/update-manifest.json` });
+    if (req.url === '/Mikewang0801/Antigravity-Lab/releases/latest/download/update-manifest.json') {
+      res.writeHead(302, { location: `${baseUrl}/Mikewang0801/Antigravity-Lab/releases/download/v0.9.6/update-manifest.json` });
       return res.end();
     }
-    if (req.url === '/Fanch-hui/agy-lab/releases/download/v0.9.6/update-manifest.json') {
+    if (req.url === '/Mikewang0801/Antigravity-Lab/releases/download/v0.9.6/update-manifest.json') {
       res.writeHead(404, { 'content-type': 'text/plain' });
       return res.end('Not Found');
     }
@@ -1295,14 +1295,14 @@ test('fetchLatestRelease falls back to manifest redirect tag when GitHub API ret
   });
 
   const release = await core.fetchLatestRelease({
-    manifestUrl: `${baseUrl}/Fanch-hui/agy-lab/releases/latest/download/update-manifest.json`,
+    manifestUrl: `${baseUrl}/Mikewang0801/Antigravity-Lab/releases/latest/download/update-manifest.json`,
     apiUrl: `${baseUrl}/api/latest`,
     allowLoopback: true,
   });
   assert.equal(release.source, 'github-redirect');
   assert.equal(release.labVersion, '0.9.6');
   assert.equal(release.tagName, 'v0.9.6');
-  assert.equal(release.releaseUrl, 'https://github.com/Fanch-hui/agy-lab/releases/tag/v0.9.6');
+  assert.equal(release.releaseUrl, 'https://github.com/Mikewang0801/Antigravity-Lab/releases/tag/v0.9.6');
 
   const upToDate = core.evaluateDesktopUpdate({
     buildInfo: { labVersion: '0.9.6', antigravityVersion: '2.38.0', platform: 'win32', arch: 'x64', zh: false, ssh: false, wsl: false, googleImport: false },
@@ -1356,8 +1356,8 @@ test('createElectronFetch handles 404+403 sequence without TimeoutError, late re
   await assert.rejects(
     core.fetchLatestRelease({
       fetchImpl: (url, init) => electronFetch(url, { ...init, signal: AbortSignal.timeout(30) }),
-      manifestUrl: 'https://github.com/Fanch-hui/agy-lab/releases/latest/download/update-manifest.json',
-      apiUrl: 'https://api.github.com/repos/Fanch-hui/agy-lab/releases/latest',
+      manifestUrl: 'https://github.com/Mikewang0801/Antigravity-Lab/releases/latest/download/update-manifest.json',
+      apiUrl: 'https://api.github.com/repos/Mikewang0801/Antigravity-Lab/releases/latest',
     }),
     /GitHub API 频率受限，HTTP 403/,
   );
@@ -1382,7 +1382,7 @@ test('createElectronFetch handles 404+403 sequence without TimeoutError, late re
       return req;
     },
   };
-  const res = await swapMod.createElectronFetch(midStreamNet)('https://github.com/Fanch-hui/agy-lab/releases/latest/download/update-manifest.json');
+  const res = await swapMod.createElectronFetch(midStreamNet)('https://github.com/Mikewang0801/Antigravity-Lab/releases/latest/download/update-manifest.json');
   await assert.rejects(() => res.json(), /ERR_CONNECTION_RESET/);
 
   // Late response event emitted after abort must be aborted cleanly without leaking listeners.
@@ -1398,7 +1398,7 @@ test('createElectronFetch handles 404+403 sequence without TimeoutError, late re
     },
   };
   const ac = new AbortController();
-  const pending = swapMod.createElectronFetch(lateNet)('https://github.com/Fanch-hui/agy-lab/releases/latest/download/update-manifest.json', { signal: ac.signal });
+  const pending = swapMod.createElectronFetch(lateNet)('https://github.com/Mikewang0801/Antigravity-Lab/releases/latest/download/update-manifest.json', { signal: ac.signal });
   ac.abort(new Error('cancelled'));
   await assert.rejects(pending, /cancelled/);
   lateReq.emit('response', new PassThrough());

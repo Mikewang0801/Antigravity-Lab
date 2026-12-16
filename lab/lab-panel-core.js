@@ -54,6 +54,8 @@
         showCloudInventory: () => call('show-cloud-inventory'),
         exportErrors: () => call('export-errors'),
         checkForUpdates: () => call('check-for-updates'),
+        updateState: () => call('update-state'),
+        onUpdateStateChange: fn => bridge.on('update-state-changed', fn),
         onOpenPanel: fn => bridge.on('open-panel', fn),
       };
     }

@@ -21,6 +21,7 @@ const labShell = require('./lab-shell.cjs').createLabShell({
     setImmediate(() => {
       if (!labShell.isEligibleHubSender({ sender: contents })) return;
       try { contents.send('agy-lab:siwc-quota-changed', chatgptQuota.warmUp()); } catch { /* window closing */ }
+      try { contents.send('agy-lab:update-state-changed', require('./updater-desktop.cjs').getUpdateState()); } catch { /* window closing */ }
     });
   },
 });
@@ -83,6 +84,8 @@ app.once('ready', () => {
   });
   const unsubscribeSiwcQuota = chatgptQuota.subscribe(event =>
     broadcastUiEvent('agy-lab:siwc-quota-changed', event?.snapshot ?? null));
+  const unsubscribeUpdaterState = require('./updater-desktop.cjs').onStateChange(state =>
+    broadcastUiEvent('agy-lab:update-state-changed', state));
   const renew = () => {
     void google.renewSavedAccounts().catch(() => console.warn('[agy-lab] 无法检查已保存 Google 账号的续期状态。'));
   };
@@ -98,6 +101,7 @@ app.once('ready', () => {
     powerMonitor.off('resume', onResume);
     unsubscribe();
     unsubscribeSiwcQuota();
+    unsubscribeUpdaterState();
     labShell.dispose();
   });
   renew();
@@ -297,6 +301,7 @@ register('open-lab-config-dir', async () => {
 register('show-cloud-inventory', () => showCloudInventory());
 register('export-errors', () => showErrorExport());
 register('check-for-updates', () => require('./updater-desktop.cjs').handleMenuClick());
+register('update-state', () => require('./updater-desktop.cjs').getUpdateState());
 register('test', async (id, mode) => {
   if (pendingTest) throw new Error('正在测试连接。');
   const controller = new AbortController();

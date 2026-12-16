@@ -774,7 +774,7 @@ test('evaluateDesktopUpdate and evaluateCliUpdate never downgrade a newer Lab bu
   const olderRelease = {
     labVersion: '0.9.6',
     tagName: 'v0.9.6',
-    releaseUrl: 'https://github.com/Fanch-hui/agy-lab/releases/tag/v0.9.6',
+    releaseUrl: 'https://github.com/Mikewang0801/Antigravity-Lab/releases/tag/v0.9.6',
     supportedAntigravity: { 'darwin-arm64': ['2.37.0', '2.38.0'] },
     cliSupportedVersion: '1.5.16',
     assets: {
@@ -782,7 +782,7 @@ test('evaluateDesktopUpdate and evaluateCliUpdate never downgrade a newer Lab bu
         name: 'Antigravity-Lab-Installer-Lite.zip',
         size: 100,
         sha256: 'a'.repeat(64),
-        url: 'https://github.com/Fanch-hui/agy-lab/releases/download/v0.9.6/Antigravity-Lab-Installer-Lite.zip',
+        url: 'https://github.com/Mikewang0801/Antigravity-Lab/releases/download/v0.9.6/Antigravity-Lab-Installer-Lite.zip',
       },
     },
   };
@@ -810,14 +810,14 @@ test('manual source-missing pick re-checks without self-deadlocking', async t =>
     schemaVersion: 1,
     labVersion: '0.9.7',
     tagName: 'v0.9.7',
-    releaseUrl: 'https://github.com/Fanch-hui/agy-lab/releases/tag/v0.9.7',
+    releaseUrl: 'https://github.com/Mikewang0801/Antigravity-Lab/releases/tag/v0.9.7',
     supportedAntigravity: { 'darwin-arm64': ['2.38.0'] },
     assets: {
       'Antigravity-Lab-Installer-Lite.zip': {
         name: 'Antigravity-Lab-Installer-Lite.zip',
         size: 100,
         sha256: 'b'.repeat(64),
-        url: 'https://github.com/Fanch-hui/agy-lab/releases/download/v0.9.7/Antigravity-Lab-Installer-Lite.zip',
+        url: 'https://github.com/Mikewang0801/Antigravity-Lab/releases/download/v0.9.7/Antigravity-Lab-Installer-Lite.zip',
       },
     },
   };

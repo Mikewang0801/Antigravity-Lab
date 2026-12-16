@@ -578,3 +578,89 @@
   color: var(--lab-muted);
   font-size: 12.5px;
 }
+
+/* Bottom-left sidebar repository update entry */
+@keyframes agy-lab-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.agy-lab-sidebar-update-wrap {
+  display: block;
+  width: 100%;
+  margin-bottom: 2px;
+}
+.agy-lab-sidebar-update-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  height: 32px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--secondary-foreground, var(--muted-foreground, #8b92a2));
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+.agy-lab-sidebar-update-btn:hover:not(:disabled) {
+  background: var(--sidebar-muted, rgba(255, 255, 255, 0.06));
+  color: var(--foreground, #eef0f4);
+}
+.agy-lab-sidebar-update-btn:disabled {
+  cursor: wait;
+  opacity: 0.78;
+}
+.agy-lab-sidebar-update-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: currentColor;
+}
+.agy-lab-sidebar-update-icon[data-spinning="true"] svg {
+  animation: agy-lab-spin 1.1s linear infinite;
+}
+.agy-lab-sidebar-update-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agy-lab-sidebar-update-badge {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted-foreground, #8b92a2);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.agy-lab-sidebar-update-btn[data-tone="available"] .agy-lab-sidebar-update-icon,
+.agy-lab-sidebar-update-btn[data-tone="available"] .agy-lab-sidebar-update-label {
+  color: var(--primary, #3b82f6);
+}
+.agy-lab-sidebar-update-btn[data-tone="available"] .agy-lab-sidebar-update-badge {
+  color: var(--primary-foreground, #ffffff);
+  background: var(--primary, #3b82f6);
+}
+.agy-lab-sidebar-update-btn[data-tone="ready"] .agy-lab-sidebar-update-icon,
+.agy-lab-sidebar-update-btn[data-tone="ready"] .agy-lab-sidebar-update-label {
+  color: var(--success, #22c55e);
+}
+.agy-lab-sidebar-update-btn[data-tone="ready"] .agy-lab-sidebar-update-badge {
+  color: #ffffff;
+  background: var(--success, #22c55e);
+}
+.agy-lab-sidebar-update-btn[data-tone="warning"] .agy-lab-sidebar-update-icon,
+.agy-lab-sidebar-update-btn[data-tone="warning"] .agy-lab-sidebar-update-label {
+  color: var(--warning, #f59e0b);
+}
